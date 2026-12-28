@@ -11,3 +11,10 @@ Každý den má složku `trend/RRRR-MM-DD/`. `trend/log.json` = co už bylo (neo
 7. Render obrazu jen jednou pro oba jazyky, ve dvou půlkách naráz: `node r.mjs v 0 415 a.mp4`, `node r.mjs v 415 KONEC b.mp4`; spojit ffmpeg concat -c copy do base.mp4.
 8. Pro každý jazyk: `ffmpeg -i base.mp4 -i mix_cs.wav -vf ass=cs.ass -c:v libx264 -crf 19 -preset fast -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart cz.mp4`
 9. Prohlédni snímky z hotových videí (titulky, ořezy).
+
+## Co chce uživatel od 28. 12. 2026 (má přednost před starším popisem)
+- Vzorem je `2026-12-28-vojaci`: příběh s hrdinou, kterému fandíš, souboj a pointa, ne jen výčet vtipů. Délka 35–45 s, střih zhruba každé 2 s.
+- Osvědčená osnova: pravidlo světa -> silné schopnosti ostatních -> hrdina dostane „trapnou“ -> nepřítel, na kterého nic nefunguje -> trapná schopnost zachrání všechny -> háček na další díl -> otázka.
+- `index.html` obsahuje základnu, vojáky (`sol`), obřího robota (`robot`), rozpad na kostky (`blocks`), oheň (`jet`, `flame`), blesky (`bolt`), denní/bojovou/noční oblohu (`mood`).
+- Karta nahoře zabírá y 200–450 px: hlavy postav drž pod ní.
+- Render jde rozdělit na dvě půlky podle počtu snímků (délka × 30).
