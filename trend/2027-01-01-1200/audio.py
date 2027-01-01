@@ -219,5 +219,11 @@ for l in('cs','en'):
     env=np.convolve(np.abs(vo),np.ones(9600)/9600,'same'); duck=1-.5*np.clip(env/.05,0,1)
     out=vo+mus*.42*duck+sfx*.42*(1-.5*np.clip(env/.05,0,1)); fo=int(.3*SR); out[-fo:]*=np.linspace(1,0,fo)
     print(l,'rms voice/mus/sfx',[round(float(np.sqrt((q**2).mean())),3) for q in(vo,mus*.42*duck,sfx*.42)])
+    # keep the voice at least 7 dB above music + effects in every phrase
+    bg=out-vo; gg=np.ones(N); rr=lambda q:float(np.sqrt((q**2).mean()))+1e-9; rep=[]
+    for sc,o,a_,z_ in P[l]:
+        i0,i1=int((ST[sc]+o)*SR),int((ST[sc]+o+(z_-a_)/sp)*SR); w=rr(vo[i0:i1])/rr(bg[i0:i1])/10**(7/20); gg[max(0,i0-1500):i1]=np.minimum(gg[max(0,i0-1500):i1],min(1,w))
+    gg=np.convolve(np.pad(gg,1200,'edge'),np.ones(2400)/2400,'same')[1200:-1200]; out=vo+bg*gg
+    print(l,'min dB',min(round(20*np.log10(rr(vo[int((ST[sc]+o)*SR):int((ST[sc]+o+(z_-a_)/sp)*SR)])/rr((bg*gg)[int((ST[sc]+o)*SR):int((ST[sc]+o+(z_-a_)/sp)*SR)])),1) for sc,o,a_,z_ in P[l]))
     st=np.stack([out,out],1).astype(np.float32)
     subprocess.run(['ffmpeg','-y','-v','error','-f','f32le','-ar',str(SR),'-ac','2','-i','-','-af','loudnorm=I=-14:TP=-1.5:LRA=9','-ar','48000',f'mix_{l}.wav'],input=st.tobytes())
